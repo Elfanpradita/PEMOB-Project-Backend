@@ -1,0 +1,35 @@
+version: '3.8'
+
+services:
+  db:
+    image: mysql:8.0
+    container_name: presensi_db
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: db_presensi
+      MYSQL_USER: user_presensi
+      MYSQL_PASSWORD: password_presensi
+    ports:
+      - "3306:3306"
+    volumes:
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql
+      - mysql_data:/var/lib/mysql
+
+  web:
+    build: ./backend
+    container_name: flask_api
+    restart: always
+    ports:
+      - "5000:5000"
+    environment:
+      - FLASK_ENV=development
+      - DB_HOST=db
+      - DB_USER=user_presensi
+      - DB_PASSWORD=password_presensi
+      - DB_NAME=db_presensi
+    depends_on:
+      - db
+
+volumes:
+  mysql_data:
